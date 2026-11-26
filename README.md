@@ -18,41 +18,39 @@ Bank and credit card statements are loaded from CSV files, cleaned, automaticall
 - **Audit trail** — a trigger records the old value of every changed or deleted transaction
 - **Budget tracking** — monthly budgets per category with traffic-light status (on track / at risk / over budget)
 - **15 analytical SQL reports** covering window functions, recursive CTEs, PIVOT and more
-- **Interactive Power BI report** with synced year/month filters across 3 pages
+- **Interactive Power BI report** — 3 pages with year/month filters, drill-down and conditional formatting
 
 ---
 
 ## 🏗️ Architecture
 
 ```
- Bank / Card CSV           Manual cash entry
-        │                          │
-        ▼                          │
- ┌──────────────────┐              │
- │ stg               │  raw text, no constraints
- │ BankTransactions_ │  (a broken file never stops the load)
- │ Raw               │              │
- └────────┬─────────┘              │
-          │ usp_LoadBankFile        │ usp_AddTransaction
-          │ (clean, convert,        │
-          │  de-duplicate, log)     │
-          ▼                         ▼
- ┌─────────────────────────────────────────┐
- │ core                                    │
- │ Accounts · Categories · CategoryRules   │
- │ Transactions · Budgets · LoadLog        │
- │ TransactionAudit                        │
- └────────────────────┬────────────────────┘
-                      │ usp_CategorizeTransactions
-                      ▼
- ┌─────────────────────────────────────────┐
- │ rpt (views — the only layer Power BI    │
- │ reads)                                  │
- │ vw_Transactions · vw_Date ·             │
- │ vw_BudgetVsActual                       │
- └────────────────────┬────────────────────┘
-                      ▼
-               Power BI report
+ Bank / Card CSV                 Manual cash entry
+         │                        │
+         ▼                        │
+ ┌──────────────────────────┐     │
+ │ stg                      │     │
+ │ BankTransactions_Raw     │     │
+ │ raw text, no constraints │     │
+ └───────┬──────────────────┘     │
+         │ usp_LoadBankFile       │ usp_AddTransaction
+         │ clean · convert ·      │
+         │ de-duplicate · log     │
+         ▼                        ▼
+ ┌───────────────────────────────────────────────┐
+ │ core                                          │
+ │ Accounts · Categories · CategoryRules         │
+ │ Transactions · Budgets · LoadLog              │
+ │ TransactionAudit                              │
+ └───────────────────────┬───────────────────────┘
+                         │ usp_CategorizeTransactions
+                         ▼
+ ┌───────────────────────────────────────────────┐
+ │ rpt  (the only layer Power BI reads)          │
+ │ vw_Transactions · vw_Date · vw_BudgetVsActual │
+ └───────────────────────┬───────────────────────┘
+                         ▼
+                  Power BI report
 ```
 
 **Why three schemas?** Raw files are unpredictable, so `stg` accepts everything as text. All validation happens on the way into `core`, where strict types and constraints protect data quality. Power BI only sees the `rpt` views, so the core tables can change without breaking the report.
