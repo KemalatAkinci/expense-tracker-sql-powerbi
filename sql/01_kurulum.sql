@@ -337,7 +337,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 CREATE TABLE [core].[Loadlog](
 	[LoadID] [int] IDENTITY(1,1) NOT NULL,
-	[FileName] [nvarchar](100) NOT NULL,
+	[FileName] [nvarchar](260) NOT NULL,
 	[AccountID] [int] NOT NULL,
 	[LoadedAt] [datetime] NULL,
 	[RowsLoaded] [int] NULL,
@@ -374,10 +374,10 @@ SET QUOTED_IDENTIFIER ON
 GO
 CREATE TABLE [stg].[BankTransactions_Raw](
 	[TxnDate] [nvarchar](50) NULL,
-	[Description] [nvarchar](100) NULL,
+	[Description] [nvarchar](200) NULL,
 	[Amount] [nvarchar](50) NULL,
 	[Balance] [nvarchar](50) NULL,
-	[FileName] [nvarchar](50) NULL
+	[FileName] [nvarchar](260) NULL
 ) ON [PRIMARY]
 GO
 /****** Object:  Index [IX_Transactions_CategoryID]    Script Date: 26.11.2026 19:52:15 ******/
